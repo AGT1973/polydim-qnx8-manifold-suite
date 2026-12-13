@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>POLYDIM-QNX 8.0 Real-Time Manifold Telemetry</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background:#020617; color:#e2e8f0; margin:0; padding:24px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { color:#38bdf8; margin-bottom:4px; }
+  .sub { color:#94a3b8; margin-top:0; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin:20px 0; }
+  .card { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:16px; }
+  .label { font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; }
+  .val { font-size:24px; font-weight:700; color:#f8fafc; margin-top:6px; }
+  .ok { color:#4ade80; }
+  pre { background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:14px; overflow:auto; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>POLYDIM-QNX 8.0 Real-Time Manifold Suite</h1>
+  <p class="sub">Native /dev/pmtp Resource Manager &middot; Zero-Copy shm_open_handle &middot; Mathesis RT C11 VM &middot; SCHED_FIFO Profiler</p>
+  <div class="grid">
+    <div class="card"><div class="label">Samples Captured</div><div class="val">100</div></div>
+    <div class="card"><div class="label">SCHED_FIFO Jitter p50 / p99</div><div class="val">16264.048 / 18331.94 &micro;s</div></div>
+    <div class="card"><div class="label">Zero-Copy IPC Avg / p99</div><div class="val">1341.357 / 2403.052 &micro;s</div></div>
+    <div class="card"><div class="label">Max Stiefel Defect ||X&sup2;-I||</div><div class="val ok">7.530e-16</div></div>
+  </div>
+  <h3>Zero-Copy /dev/pmtp IPC + Order-4 Polar Retraction Latency (&micro;s)</h3>
+  <svg viewBox="0 0 720 180" width="100%" height="180" style="background:#0f172a;border-radius:8px;border:1px solid #1e293b"><polyline fill="none" stroke="#38bdf8" stroke-width="2" points="12.0,16.0 19.0,60.8 26.1,64.3 33.1,77.2 40.1,64.5 47.2,102.3 54.2,110.8 61.2,118.0 68.2,133.0 75.3,149.2 82.3,149.4 89.3,163.3 96.4,163.5 103.4,136.6 110.4,163.3 117.5,148.7 124.5,156.6 131.5,158.5 138.5,163.2 145.6,163.1 152.6,163.5 159.6,158.3 166.7,159.2 173.7,163.2 180.7,163.4 187.8,158.6 194.8,159.0 201.8,158.3 208.8,163.8 215.9,162.9 222.9,163.5 229.9,157.7 237.0,163.6 244.0,163.5 251.0,163.3 258.1,152.0 265.1,150.2 272.1,163.1 279.2,163.8 286.2,158.9 293.2,157.2 300.2,163.4 307.3,163.6 314.3,141.2 321.3,162.4 328.4,159.0 335.4,163.6 342.4,163.8 349.5,153.4 356.5,163.2 363.5,154.1 370.5,163.3 377.6,162.9 384.6,163.1 391.6,119.1 398.7,163.3 405.7,158.2 412.7,163.8 419.8,154.9 426.8,158.8 433.8,163.1 440.8,162.4 447.9,162.9 454.9,159.6 461.9,163.5 469.0,163.2 476.0,154.6 483.0,163.4 490.1,152.9 497.1,163.5 504.1,163.0 511.2,163.7 518.2,143.7 525.2,163.2 532.2,162.8 539.3,163.3 546.3,162.9 553.3,159.6 560.4,162.8 567.4,164.0 574.4,151.5 581.5,163.2 588.5,147.0 595.5,163.5 602.5,162.8 609.6,163.5 616.6,143.8 623.6,163.1 630.7,163.3 637.7,158.0 644.7,157.9 651.8,156.0 658.8,163.5 665.8,163.2 672.8,162.9 679.9,157.3 686.9,163.4 693.9,163.3 701.0,147.6 708.0,157.4" /><text x="14" y="16" fill="#94a3b8" font-size="11">max=2916.169</text><text x="14" y="176" fill="#94a3b8" font-size="11">min=1204.284</text></svg>
+  <h3>SCHED_FIFO Periodic Wake-Up Jitter (&micro;s)</h3>
+  <svg viewBox="0 0 720 180" width="100%" height="180" style="background:#0f172a;border-radius:8px;border:1px solid #1e293b"><polyline fill="none" stroke="#4ade80" stroke-width="2" points="12.0,164.0 19.0,110.3 26.1,95.1 33.1,75.3 40.1,61.3 47.2,46.8 54.2,37.5 61.2,31.1 68.2,25.4 75.3,21.2 82.3,18.1 89.3,16.7 96.4,17.2 103.4,17.7 110.4,16.0 117.5,17.3 124.5,16.9 131.5,17.2 138.5,17.8 145.6,19.0 152.6,19.4 159.6,20.7 166.7,21.3 173.7,21.8 180.7,23.0 187.8,24.4 194.8,25.2 201.8,25.9 208.8,26.5 215.9,28.0 222.9,28.2 229.9,28.6 237.0,29.3 244.0,30.7 251.0,31.9 258.1,32.6 265.1,32.6 272.1,31.5 279.2,32.7 286.2,34.1 293.2,33.7 300.2,31.0 307.3,32.1 314.3,33.5 321.3,31.8 328.4,32.1 335.4,32.7 342.4,34.1 349.5,35.6 356.5,35.6 363.5,35.8 370.5,35.9 377.6,37.1 384.6,37.3 391.6,37.1 398.7,33.6 405.7,34.8 412.7,35.3 419.8,36.6 426.8,36.8 433.8,37.6 440.8,35.8 447.9,32.7 454.9,33.5 461.9,34.1 469.0,34.9 476.0,36.2 483.0,36.5 490.1,36.9 497.1,37.0 504.1,38.5 511.2,39.1 518.2,39.7 525.2,38.1 532.2,39.4 539.3,40.6 546.3,40.9 553.3,42.1 560.4,42.7 567.4,43.9 574.4,45.4 581.5,45.3 588.5,45.5 595.5,44.1 602.5,45.3 609.6,45.6 616.6,46.3 623.6,45.4 630.7,46.5 637.7,46.6 644.7,46.3 651.8,46.6 658.8,47.1 665.8,48.3 672.8,48.7 679.9,49.8 686.9,50.2 693.9,51.5 701.0,52.8 708.0,52.4" /><text x="14" y="16" fill="#94a3b8" font-size="11">max=18403.439</text><text x="14" y="176" fill="#94a3b8" font-size="11">min=2348.210</text></svg>
+  <h3>Verified Raw Summary (QNX 8.0 Target)</h3>
+  <pre>{
+  "sample_count": 100,
+  "jitter_p50_us": 16264.048,
+  "jitter_p95_us": 18266.404,
+  "jitter_p99_us": 18331.94,
+  "jitter_max_us": 18403.439,
+  "ipc_avg_us": 1341.357,
+  "ipc_p99_us": 2403.052,
+  "retract_avg_us": 1243.266,
+  "max_stiefel_defect": 7.53e-16,
+  "summary": {
+    "type": "summary",
+    "active_slabs": 1,
+    "total_retractions": 150,
+    "total_ipc_msgs": 154,
+    "max_stiefel_defect": 7.529906e-16,
+    "min_retract_us": 1120.183,
+    "avg_retract_us": 1376.15,
+    "max_retract_us": 3676.647,
+    "sched_policy": 1,
+    "sched_priority": 20,
+    "cycles_per_sec": 3592223298
+  },
+  "mth_rt_vm": {
+    "component": "mth_rt_vm",
+    "slab_id": 1,
+    "D": 64,
+    "k": 8,
+    "cycles": 50,
+    "passed": 50,
+    "shm_bytes": 8192,
+    "seq_no": 50,
+    "worst_stiefel_defect": 5.991183e-16,
+    "min_ipc_us": 1659.416,
+    "avg_ipc_us": 1729.336,
+    "max_ipc_us": 3997.12,
+    "zero_malloc": true,
+    "status": "HALT_EQUILIBRIUM_OK"
+  }
+}</pre>
+</div>
+</body>
+</html>

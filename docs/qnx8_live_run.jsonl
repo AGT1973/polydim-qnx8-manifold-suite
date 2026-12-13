@@ -1,0 +1,188 @@
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.01H:ECX.pcid [bit 17]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.01H:ECX.tsc-deadline [bit 24]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.07H:EBX.hle [bit 4]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.07H:EBX.invpcid [bit 10]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.07H:EBX.rtm [bit 11]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.01H:ECX.pcid [bit 17]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.01H:ECX.tsc-deadline [bit 24]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.07H:EBX.hle [bit 4]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.07H:EBX.invpcid [bit 10]
+qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.07H:EBX.rtm [bit 11]
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+
+
+iPXE (https://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+3EFC6B90+3EF06B90 CA00
+Press Ctrl-B to configure iPXE (PCI 00:02.0)...                                                                               
+
+
+Booting from ROM..
+non UEFI or UEFI+CSM boot
+Hypervisor support disabled
+Added /memory/lapic
+pci_find_class() returned D31:F0
+IO-APIC id 0 adjusted to 1
+Added 1 IOAPIC from ACPI tables
+Base CPU interrupt for APIC is 48
+lapic_configure(cpu=0), lapic_id: 0x00000000
+Intel IOAPIC config
+Found 1 IOAPIC's ...
+configuring IOAPIC id:1
+Autofill: 16 of requested 24 entries available for profile 6
+Restored IOAPIC B:D:F to 0:31:0 from 0:0:0
+IOAPIC 1: successfully configured 24 vectors from 0 to 23
+MSI interrupt = 0x00000100
+MSI vector no = 78 0x0000004e
+MSI vec count = 177
+LAPIC on CPU 0 (ID=0x00000000) selected for system clock on IRQ 0x80010000
+**checking smp_hwcoreid for cpu 0
+found ACPI reset reg addr/value of 0000000000000cf9/0000000f
+using reset reg addr/value of 0000000000000cf9/0000000f
+Loading IFS...decompressing...done
+apic_smp_start(1), CPU 0, cep->smp_hwcoreid = 0x00000000
+apic_smp_start(1), CPU 1, cep->smp_hwcoreid = 0x00000001
+No low memory for AP startup; using bootloader
+apstart_init(0000000000000600,0000000000418093) [size=0x000000b6]
+Starting CPU with APICID=0x00000001
+**checking smp_hwcoreid for cpu 1
+lapic_configure(cpu=1), lapic_id: 0x00000001
+
+System page at phys:000000000011b000 user:ffff808000003000 kern:ffff808000007000
+Starting next program at vffff800000049b7e
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+CPU 0 lapic timer does not support TSC-deadline
+syspage::hypinfo::flags=0x00000000
+CPU 1 lapic timer does not support TSC-deadline
+=== POLYDIM-QNX 8.0 REAL-TIME MANIFOLD SUITE BOOTED ===
+CPU:X86_64 Release:8.0.0  FreeMem:1006MB/1023MB BootTime:Dec 13 20:55:49 GMT 2026
+Processes: 3, Threads: 19
+Processor1: 197294 Core i7/5/3 Stepping 4 3592MHz FPU 
+Processor2: 197294 Core i7/5/3 Stepping 4 3592MHz FPU 
+[1/4] Starting /dev/pmtp QNX 8.0 Resource Manager (SCHED_FIFO)...
+[pmtp_resmgr] Mounted /dev/pmtp | SCHED_FIFO prio=20 | cps=3592223298
+[2/4] Reading /dev/pmtp initial telemetry...
+POLYDIM-QNX 8.0 /dev/pmtp Resource Manager
+active_slabs=0 total_retractions=0 total_ipc=0
+max_stiefel_defect=0.000e+00 min_us=0.00 avg_us=0.00 max_us=0.00
+sched_policy=1 sched_priority=20 cycles_per_sec=3592223298
+[3/4] Running Mathesis Real-Time C11 VM (mth_rt_vm 64 8 50)...
+{"component":"mth_rt_vm","slab_id":1,"D":64,"k":8,"cycles":50,"passed":50,"shm_bytes":8192,"seq_no":50,"worst_stiefel_defect":5.991183e-16,"min_ipc_us":1659.416,"avg_ipc_us":1729.336,"max_ipc_us":3997.120,"zero_malloc":true,"status":"HALT_EQUILIBRIUM_OK"}
+[4/4] Running SCHED_FIFO Jitter & Stiefel Profiler Agent (100 samples, 2000 us)...
+{"type":"sample","tick":0,"period_us":2000,"jitter_us":2348.210,"ipc_us":2916.169,"retract_us":2567.757,"iters":2,"defect_before":7.910e-03,"defect_after":4.003e-16,"rc":0}
+{"type":"sample","tick":1,"period_us":2000,"jitter_us":8174.933,"ipc_us":2397.869,"retract_us":2228.923,"iters":2,"defect_before":8.170e-03,"defect_after":3.331e-16,"rc":0}
+{"type":"sample","tick":2,"period_us":2000,"jitter_us":9827.977,"ipc_us":2357.747,"retract_us":2197.670,"iters":2,"defect_before":8.136e-03,"defect_after":3.511e-16,"rc":0}
+{"type":"sample","tick":3,"period_us":2000,"jitter_us":11967.883,"ipc_us":2208.206,"retract_us":2040.334,"iters":2,"defect_before":7.900e-03,"defect_after":6.844e-16,"rc":0}
+{"type":"sample","tick":4,"period_us":2000,"jitter_us":13483.826,"ipc_us":2355.110,"retract_us":2195.778,"iters":2,"defect_before":8.123e-03,"defect_after":5.088e-16,"rc":0}
+{"type":"sample","tick":5,"period_us":2000,"jitter_us":15064.516,"ipc_us":1917.631,"retract_us":1786.751,"iters":2,"defect_before":8.169e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":6,"period_us":2000,"jitter_us":16069.877,"ipc_us":1819.551,"retract_us":1696.143,"iters":2,"defect_before":7.911e-03,"defect_after":5.979e-16,"rc":0}
+{"type":"sample","tick":7,"period_us":2000,"jitter_us":16762.347,"ipc_us":1736.287,"retract_us":1609.254,"iters":2,"defect_before":8.086e-03,"defect_after":4.965e-16,"rc":0}
+{"type":"sample","tick":8,"period_us":2000,"jitter_us":17388.673,"ipc_us":1563.391,"retract_us":1451.091,"iters":2,"defect_before":8.201e-03,"defect_after":3.511e-16,"rc":0}
+{"type":"sample","tick":9,"period_us":2000,"jitter_us":17834.350,"ipc_us":1375.385,"retract_us":1275.023,"iters":2,"defect_before":7.927e-03,"defect_after":4.578e-16,"rc":0}
+{"type":"sample","tick":10,"period_us":2000,"jitter_us":18176.720,"ipc_us":1372.850,"retract_us":1267.906,"iters":2,"defect_before":8.033e-03,"defect_after":5.324e-16,"rc":0}
+{"type":"sample","tick":11,"period_us":2000,"jitter_us":18331.218,"ipc_us":1212.189,"retract_us":1124.750,"iters":2,"defect_before":8.213e-03,"defect_after":3.331e-16,"rc":0}
+{"type":"sample","tick":12,"period_us":2000,"jitter_us":18273.528,"ipc_us":1210.142,"retract_us":1123.347,"iters":2,"defect_before":7.959e-03,"defect_after":4.003e-16,"rc":0}
+{"type":"sample","tick":13,"period_us":2000,"jitter_us":18223.436,"ipc_us":1521.631,"retract_us":1423.484,"iters":2,"defect_before":7.996e-03,"defect_after":4.710e-16,"rc":0}
+{"type":"sample","tick":14,"period_us":2000,"jitter_us":18403.439,"ipc_us":1212.293,"retract_us":1124.882,"iters":2,"defect_before":8.224e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":15,"period_us":2000,"jitter_us":18266.149,"ipc_us":1380.680,"retract_us":1285.295,"iters":2,"defect_before":7.997e-03,"defect_after":5.979e-16,"rc":0}
+{"type":"sample","tick":16,"period_us":2000,"jitter_us":18302.160,"ipc_us":1289.447,"retract_us":1203.078,"iters":2,"defect_before":7.950e-03,"defect_after":6.474e-16,"rc":0}
+{"type":"sample","tick":17,"period_us":2000,"jitter_us":18271.255,"ipc_us":1267.611,"retract_us":1181.321,"iters":2,"defect_before":8.209e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":18,"period_us":2000,"jitter_us":18210.470,"ipc_us":1213.796,"retract_us":1127.044,"iters":2,"defect_before":8.040e-03,"defect_after":6.081e-16,"rc":0}
+{"type":"sample","tick":19,"period_us":2000,"jitter_us":18080.501,"ipc_us":1214.224,"retract_us":1122.383,"iters":2,"defect_before":7.926e-03,"defect_after":6.844e-16,"rc":0}
+{"type":"sample","tick":20,"period_us":2000,"jitter_us":18032.386,"ipc_us":1209.557,"retract_us":1123.389,"iters":2,"defect_before":8.197e-03,"defect_after":6.474e-16,"rc":0}
+{"type":"sample","tick":21,"period_us":2000,"jitter_us":17891.299,"ipc_us":1270.441,"retract_us":1185.589,"iters":2,"defect_before":8.086e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":22,"period_us":2000,"jitter_us":17831.206,"ipc_us":1259.991,"retract_us":1175.287,"iters":2,"defect_before":7.901e-03,"defect_after":5.661e-16,"rc":0}
+{"type":"sample","tick":23,"period_us":2000,"jitter_us":17773.841,"ipc_us":1213.537,"retract_us":1127.743,"iters":2,"defect_before":8.159e-03,"defect_after":4.300e-16,"rc":0}
+{"type":"sample","tick":24,"period_us":2000,"jitter_us":17638.912,"ipc_us":1211.141,"retract_us":1126.591,"iters":2,"defect_before":8.126e-03,"defect_after":3.140e-16,"rc":0}
+{"type":"sample","tick":25,"period_us":2000,"jitter_us":17488.563,"ipc_us":1266.827,"retract_us":1182.236,"iters":2,"defect_before":7.899e-03,"defect_after":5.324e-16,"rc":0}
+{"type":"sample","tick":26,"period_us":2000,"jitter_us":17409.516,"ipc_us":1261.986,"retract_us":1122.286,"iters":2,"defect_before":8.128e-03,"defect_after":6.568e-16,"rc":0}
+{"type":"sample","tick":27,"period_us":2000,"jitter_us":17329.360,"ipc_us":1269.652,"retract_us":1184.333,"iters":2,"defect_before":8.166e-03,"defect_after":4.003e-16,"rc":0}
+{"type":"sample","tick":28,"period_us":2000,"jitter_us":17259.114,"ipc_us":1206.849,"retract_us":1122.350,"iters":2,"defect_before":7.902e-03,"defect_after":5.324e-16,"rc":0}
+{"type":"sample","tick":29,"period_us":2000,"jitter_us":17104.214,"ipc_us":1217.345,"retract_us":1132.130,"iters":2,"defect_before":8.076e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":30,"period_us":2000,"jitter_us":17074.554,"ipc_us":1209.668,"retract_us":1122.475,"iters":2,"defect_before":8.190e-03,"defect_after":4.578e-16,"rc":0}
+{"type":"sample","tick":31,"period_us":2000,"jitter_us":17033.141,"ipc_us":1277.296,"retract_us":1190.583,"iters":2,"defect_before":7.923e-03,"defect_after":5.551e-16,"rc":0}
+{"type":"sample","tick":32,"period_us":2000,"jitter_us":16960.422,"ipc_us":1209.146,"retract_us":1124.127,"iters":2,"defect_before":8.037e-03,"defect_after":4.441e-16,"rc":0}
+{"type":"sample","tick":33,"period_us":2000,"jitter_us":16813.734,"ipc_us":1210.464,"retract_us":1126.111,"iters":2,"defect_before":8.213e-03,"defect_after":5.207e-16,"rc":0}
+{"type":"sample","tick":34,"period_us":2000,"jitter_us":16676.713,"ipc_us":1212.827,"retract_us":1124.989,"iters":2,"defect_before":7.951e-03,"defect_after":4.003e-16,"rc":0}
+{"type":"sample","tick":35,"period_us":2000,"jitter_us":16599.605,"ipc_us":1343.148,"retract_us":1251.570,"iters":2,"defect_before":7.986e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":36,"period_us":2000,"jitter_us":16605.351,"ipc_us":1363.564,"retract_us":1259.348,"iters":2,"defect_before":8.212e-03,"defect_after":4.965e-16,"rc":0}
+{"type":"sample","tick":37,"period_us":2000,"jitter_us":16723.539,"ipc_us":1214.575,"retract_us":1126.678,"iters":2,"defect_before":7.990e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":38,"period_us":2000,"jitter_us":16596.616,"ipc_us":1207.080,"retract_us":1122.104,"iters":2,"defect_before":7.953e-03,"defect_after":4.710e-16,"rc":0}
+{"type":"sample","tick":39,"period_us":2000,"jitter_us":16444.078,"ipc_us":1263.125,"retract_us":1178.953,"iters":2,"defect_before":8.212e-03,"defect_after":3.331e-16,"rc":0}
+{"type":"sample","tick":40,"period_us":2000,"jitter_us":16486.943,"ipc_us":1282.552,"retract_us":1187.343,"iters":2,"defect_before":8.033e-03,"defect_after":5.661e-16,"rc":0}
+{"type":"sample","tick":41,"period_us":2000,"jitter_us":16777.293,"ipc_us":1210.764,"retract_us":1123.661,"iters":2,"defect_before":7.917e-03,"defect_after":5.661e-16,"rc":0}
+{"type":"sample","tick":42,"period_us":2000,"jitter_us":16654.008,"ipc_us":1209.013,"retract_us":1123.010,"iters":2,"defect_before":8.185e-03,"defect_after":6.661e-16,"rc":0}
+{"type":"sample","tick":43,"period_us":2000,"jitter_us":16499.950,"ipc_us":1467.856,"retract_us":1371.399,"iters":2,"defect_before":8.077e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":44,"period_us":2000,"jitter_us":16691.958,"ipc_us":1223.170,"retract_us":1128.158,"iters":2,"defect_before":7.902e-03,"defect_after":5.207e-16,"rc":0}
+{"type":"sample","tick":45,"period_us":2000,"jitter_us":16661.888,"ipc_us":1261.578,"retract_us":1175.864,"iters":2,"defect_before":8.163e-03,"defect_after":4.300e-16,"rc":0}
+{"type":"sample","tick":46,"period_us":2000,"jitter_us":16592.095,"ipc_us":1208.388,"retract_us":1122.468,"iters":2,"defect_before":8.121e-03,"defect_after":6.753e-16,"rc":0}
+{"type":"sample","tick":47,"period_us":2000,"jitter_us":16437.204,"ipc_us":1207.088,"retract_us":1122.596,"iters":2,"defect_before":7.890e-03,"defect_after":2.937e-16,"rc":0}
+{"type":"sample","tick":48,"period_us":2000,"jitter_us":16281.290,"ipc_us":1326.653,"retract_us":1238.204,"iters":2,"defect_before":8.117e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":49,"period_us":2000,"jitter_us":16274.467,"ipc_us":1214.088,"retract_us":1126.472,"iters":2,"defect_before":8.155e-03,"defect_after":6.181e-16,"rc":0}
+{"type":"sample","tick":50,"period_us":2000,"jitter_us":16251.690,"ipc_us":1318.482,"retract_us":1227.379,"iters":2,"defect_before":7.899e-03,"defect_after":4.839e-16,"rc":0}
+{"type":"sample","tick":51,"period_us":2000,"jitter_us":16243.853,"ipc_us":1212.402,"retract_us":1125.314,"iters":2,"defect_before":8.081e-03,"defect_after":5.661e-16,"rc":0}
+{"type":"sample","tick":52,"period_us":2000,"jitter_us":16114.739,"ipc_us":1217.568,"retract_us":1131.335,"iters":2,"defect_before":8.188e-03,"defect_after":4.965e-16,"rc":0}
+{"type":"sample","tick":53,"period_us":2000,"jitter_us":16097.723,"ipc_us":1215.001,"retract_us":1127.666,"iters":2,"defect_before":7.915e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":54,"period_us":2000,"jitter_us":16117.698,"ipc_us":1723.098,"retract_us":1623.759,"iters":2,"defect_before":8.027e-03,"defect_after":6.280e-16,"rc":0}
+{"type":"sample","tick":55,"period_us":2000,"jitter_us":16496.040,"ipc_us":1211.874,"retract_us":1124.972,"iters":2,"defect_before":8.201e-03,"defect_after":4.965e-16,"rc":0}
+{"type":"sample","tick":56,"period_us":2000,"jitter_us":16365.879,"ipc_us":1271.577,"retract_us":1186.163,"iters":2,"defect_before":7.946e-03,"defect_after":4.441e-16,"rc":0}
+{"type":"sample","tick":57,"period_us":2000,"jitter_us":16307.800,"ipc_us":1206.773,"retract_us":1121.472,"iters":2,"defect_before":7.990e-03,"defect_after":5.207e-16,"rc":0}
+{"type":"sample","tick":58,"period_us":2000,"jitter_us":16165.717,"ipc_us":1309.286,"retract_us":1223.626,"iters":2,"defect_before":8.213e-03,"defect_after":5.661e-16,"rc":0}
+{"type":"sample","tick":59,"period_us":2000,"jitter_us":16146.619,"ipc_us":1264.808,"retract_us":1180.143,"iters":2,"defect_before":7.982e-03,"defect_after":7.022e-16,"rc":0}
+{"type":"sample","tick":60,"period_us":2000,"jitter_us":16060.467,"ipc_us":1214.342,"retract_us":1128.960,"iters":2,"defect_before":7.944e-03,"defect_after":5.439e-16,"rc":0}
+{"type":"sample","tick":61,"period_us":2000,"jitter_us":16253.629,"ipc_us":1223.203,"retract_us":1127.453,"iters":2,"defect_before":8.200e-03,"defect_after":6.474e-16,"rc":0}
+{"type":"sample","tick":62,"period_us":2000,"jitter_us":16587.452,"ipc_us":1217.208,"retract_us":1129.796,"iters":2,"defect_before":8.025e-03,"defect_after":4.441e-16,"rc":0}
+{"type":"sample","tick":63,"period_us":2000,"jitter_us":16508.130,"ipc_us":1255.498,"retract_us":1170.978,"iters":2,"defect_before":7.919e-03,"defect_after":5.439e-16,"rc":0}
+{"type":"sample","tick":64,"period_us":2000,"jitter_us":16442.160,"ipc_us":1209.849,"retract_us":1123.842,"iters":2,"defect_before":8.189e-03,"defect_after":6.474e-16,"rc":0}
+{"type":"sample","tick":65,"period_us":2000,"jitter_us":16351.119,"ipc_us":1213.664,"retract_us":1127.561,"iters":2,"defect_before":8.071e-03,"defect_after":6.474e-16,"rc":0}
+{"type":"sample","tick":66,"period_us":2000,"jitter_us":16209.389,"ipc_us":1312.682,"retract_us":1226.933,"iters":2,"defect_before":7.893e-03,"defect_after":4.710e-16,"rc":0}
+{"type":"sample","tick":67,"period_us":2000,"jitter_us":16180.596,"ipc_us":1211.086,"retract_us":1125.303,"iters":2,"defect_before":8.152e-03,"defect_after":2.937e-16,"rc":0}
+{"type":"sample","tick":68,"period_us":2000,"jitter_us":16139.757,"ipc_us":1332.610,"retract_us":1244.728,"iters":2,"defect_before":8.112e-03,"defect_after":3.331e-16,"rc":0}
+{"type":"sample","tick":69,"period_us":2000,"jitter_us":16121.268,"ipc_us":1209.523,"retract_us":1123.444,"iters":2,"defect_before":7.889e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":70,"period_us":2000,"jitter_us":15968.015,"ipc_us":1216.118,"retract_us":1130.490,"iters":2,"defect_before":8.122e-03,"defect_after":4.710e-16,"rc":0}
+{"type":"sample","tick":71,"period_us":2000,"jitter_us":15896.890,"ipc_us":1207.910,"retract_us":1122.110,"iters":2,"defect_before":8.152e-03,"defect_after":4.300e-16,"rc":0}
+{"type":"sample","tick":72,"period_us":2000,"jitter_us":15829.025,"ipc_us":1439.354,"retract_us":1283.069,"iters":2,"defect_before":7.890e-03,"defect_after":5.324e-16,"rc":0}
+{"type":"sample","tick":73,"period_us":2000,"jitter_us":16007.537,"ipc_us":1213.072,"retract_us":1125.864,"iters":2,"defect_before":8.071e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":74,"period_us":2000,"jitter_us":15870.279,"ipc_us":1217.738,"retract_us":1132.143,"iters":2,"defect_before":8.177e-03,"defect_after":4.578e-16,"rc":0}
+{"type":"sample","tick":75,"period_us":2000,"jitter_us":15736.381,"ipc_us":1212.009,"retract_us":1125.176,"iters":2,"defect_before":7.911e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":76,"period_us":2000,"jitter_us":15706.802,"ipc_us":1217.557,"retract_us":1131.767,"iters":2,"defect_before":8.032e-03,"defect_after":5.207e-16,"rc":0}
+{"type":"sample","tick":77,"period_us":2000,"jitter_us":15576.604,"ipc_us":1255.644,"retract_us":1122.974,"iters":2,"defect_before":8.201e-03,"defect_after":3.140e-16,"rc":0}
+{"type":"sample","tick":78,"period_us":2000,"jitter_us":15503.860,"ipc_us":1218.281,"retract_us":1132.276,"iters":2,"defect_before":7.937e-03,"defect_after":1.923e-16,"rc":0}
+{"type":"sample","tick":79,"period_us":2000,"jitter_us":15374.862,"ipc_us":1204.284,"retract_us":1120.183,"iters":2,"defect_before":7.980e-03,"defect_after":7.530e-16,"rc":0}
+{"type":"sample","tick":80,"period_us":2000,"jitter_us":15216.656,"ipc_us":1348.636,"retract_us":1262.189,"iters":2,"defect_before":8.202e-03,"defect_after":2.483e-16,"rc":0}
+{"type":"sample","tick":81,"period_us":2000,"jitter_us":15223.359,"ipc_us":1213.645,"retract_us":1126.815,"iters":2,"defect_before":7.976e-03,"defect_after":6.378e-16,"rc":0}
+{"type":"sample","tick":82,"period_us":2000,"jitter_us":15206.382,"ipc_us":1401.116,"retract_us":1243.279,"iters":2,"defect_before":7.947e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":83,"period_us":2000,"jitter_us":15358.407,"ipc_us":1210.147,"retract_us":1124.425,"iters":2,"defect_before":8.203e-03,"defect_after":2.719e-16,"rc":0}
+{"type":"sample","tick":84,"period_us":2000,"jitter_us":15225.795,"ipc_us":1218.635,"retract_us":1133.115,"iters":2,"defect_before":8.018e-03,"defect_after":3.511e-16,"rc":0}
+{"type":"sample","tick":85,"period_us":2000,"jitter_us":15190.286,"ipc_us":1209.688,"retract_us":1122.732,"iters":2,"defect_before":7.909e-03,"defect_after":5.207e-16,"rc":0}
+{"type":"sample","tick":86,"period_us":2000,"jitter_us":15111.774,"ipc_us":1437.392,"retract_us":1341.855,"iters":2,"defect_before":8.178e-03,"defect_after":4.003e-16,"rc":0}
+{"type":"sample","tick":87,"period_us":2000,"jitter_us":15211.062,"ipc_us":1214.674,"retract_us":1127.660,"iters":2,"defect_before":8.062e-03,"defect_after":4.839e-16,"rc":0}
+{"type":"sample","tick":88,"period_us":2000,"jitter_us":15098.845,"ipc_us":1212.863,"retract_us":1125.673,"iters":2,"defect_before":7.893e-03,"defect_after":3.846e-16,"rc":0}
+{"type":"sample","tick":89,"period_us":2000,"jitter_us":15083.373,"ipc_us":1274.030,"retract_us":1126.350,"iters":2,"defect_before":8.156e-03,"defect_after":5.324e-16,"rc":0}
+{"type":"sample","tick":90,"period_us":2000,"jitter_us":15116.624,"ipc_us":1274.911,"retract_us":1187.813,"iters":2,"defect_before":8.106e-03,"defect_after":5.979e-16,"rc":0}
+{"type":"sample","tick":91,"period_us":2000,"jitter_us":15078.862,"ipc_us":1296.407,"retract_us":1205.821,"iters":2,"defect_before":7.880e-03,"defect_after":4.710e-16,"rc":0}
+{"type":"sample","tick":92,"period_us":2000,"jitter_us":15033.116,"ipc_us":1210.070,"retract_us":1123.316,"iters":2,"defect_before":8.111e-03,"defect_after":2.483e-16,"rc":0}
+{"type":"sample","tick":93,"period_us":2000,"jitter_us":14901.517,"ipc_us":1213.572,"retract_us":1127.407,"iters":2,"defect_before":8.142e-03,"defect_after":6.661e-16,"rc":0}
+{"type":"sample","tick":94,"period_us":2000,"jitter_us":14853.742,"ipc_us":1216.639,"retract_us":1126.565,"iters":2,"defect_before":7.888e-03,"defect_after":5.769e-16,"rc":0}
+{"type":"sample","tick":95,"period_us":2000,"jitter_us":14732.236,"ipc_us":1281.273,"retract_us":1192.752,"iters":2,"defect_before":8.076e-03,"defect_after":4.965e-16,"rc":0}
+{"type":"sample","tick":96,"period_us":2000,"jitter_us":14692.440,"ipc_us":1211.059,"retract_us":1123.697,"iters":2,"defect_before":8.175e-03,"defect_after":1.570e-16,"rc":0}
+{"type":"sample","tick":97,"period_us":2000,"jitter_us":14551.597,"ipc_us":1212.815,"retract_us":1126.070,"iters":2,"defect_before":7.902e-03,"defect_after":6.378e-16,"rc":0}
+{"type":"sample","tick":98,"period_us":2000,"jitter_us":14410.560,"ipc_us":1393.536,"retract_us":1299.323,"iters":2,"defect_before":8.022e-03,"defect_after":4.154e-16,"rc":0}
+{"type":"sample","tick":99,"period_us":2000,"jitter_us":14456.264,"ipc_us":1280.479,"retract_us":1192.615,"iters":2,"defect_before":8.190e-03,"defect_after":4.441e-16,"rc":0}
+{"type":"summary","active_slabs":1,"total_retractions":150,"total_ipc_msgs":154,"max_stiefel_defect":7.529906e-16,"min_retract_us":1120.183,"avg_retract_us":1376.150,"max_retract_us":3676.647,"sched_policy":1,"sched_priority":20,"cycles_per_sec":3592223298}
+[FINAL] Reading /dev/pmtp accumulated telemetry...
+POLYDIM-QNX 8.0 /dev/pmtp Resource Manager
+active_slabs=0 total_retractions=150 total_ipc=155
+max_stiefel_defect=7.530e-16 min_us=1120.18 avg_us=1376.15 max_us=3676.65
+sched_policy=1 sched_priority=20 cycles_per_sec=3592223298
+=== POLYDIM_QNX8_SUITE_COMPLETE ===
+
+
+
+
+
+
+
+
+
+                             Shutdown Complete
+                  It is now safe to reboot your computerqemu-system-x86_64: terminating on signal 15 from pid 936222 (timeout)

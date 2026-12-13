@@ -1,0 +1,7 @@
+build/
+qnx_image/*.ifs
+*.o
+*.sym
+__pycache__/
+*.pyc
+.DS_Store
