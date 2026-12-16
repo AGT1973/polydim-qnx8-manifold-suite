@@ -31,6 +31,8 @@
 typedef struct {
     int                 in_use;
     uint32_t            slab_id;
+    pid_t               owner_pid;
+    iofunc_ocb_t       *owner_ocb;
     int                 shm_fd;
     size_t              shm_bytes;
     void               *map_addr;
@@ -62,6 +64,21 @@ static slab_slot_t *find_slab(uint32_t slab_id) {
     return NULL;
 }
 
+static int io_close_ocb_pmtp(resmgr_context_t *ctp, void *reserved, RESMGR_OCB_T *ocb_ptr) {
+    iofunc_ocb_t *ocb = (iofunc_ocb_t *)ocb_ptr;
+    for (int i = 0; i < PMTP_MAX_SLABS; ++i) {
+        if (g_slabs[i].in_use && g_slabs[i].owner_ocb == ocb) {
+            munmap(g_slabs[i].map_addr, g_slabs[i].shm_bytes);
+            close(g_slabs[i].shm_fd);
+            memset(&g_slabs[i], 0, sizeof(g_slabs[i]));
+            if (g_stats.active_slabs > 0) {
+                g_stats.active_slabs--;
+            }
+        }
+    }
+    return iofunc_close_ocb_default(ctp, reserved, ocb_ptr);
+}
+
 static int io_read_pmtp(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb_ptr) {
     iofunc_ocb_t *ocb = (iofunc_ocb_t *)ocb_ptr;
     int status = iofunc_read_verify(ctp, msg, ocb, NULL);
@@ -70,6 +87,9 @@ static int io_read_pmtp(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb
     }
     if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {
         return ENOSYS;
+    }
+    if (ocb->offset < 0) {
+        return EINVAL;
     }
 
     char buf[512];
@@ -121,6 +141,9 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
 
     switch (msg->i.dcmd) {
     case DCMD_PMTP_ALLOC_SLAB: {
+        if (msg->i.nbytes < sizeof(pmtp_alloc_req_t)) {
+            return EINVAL;
+        }
         pmtp_alloc_req_t *req = (pmtp_alloc_req_t *)data;
         nbytes = (int)sizeof(*req);
 
@@ -178,6 +201,11 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
         memset(addr, 0, total_bytes);
         pmtp_slab_header_t *hdr = (pmtp_slab_header_t *)addr;
         uint32_t sid = g_next_slab_id++;
+        if (g_next_slab_id == 0) g_next_slab_id = 1;
+        while (sid == 0 || find_slab(sid) != NULL) {
+            sid = g_next_slab_id++;
+            if (g_next_slab_id == 0) g_next_slab_id = 1;
+        }
         hdr->magic   = PMTP_SLAB_MAGIC;
         hdr->version = 1;
         hdr->slab_id = sid;
@@ -189,6 +217,8 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
         slab_slot_t *s = &g_slabs[slot_idx];
         s->in_use    = 1;
         s->slab_id   = sid;
+        s->owner_pid = ctp->info.pid;
+        s->owner_ocb = ocb;
         s->shm_fd    = fd;
         s->shm_bytes = total_bytes;
         s->map_addr  = addr;
@@ -206,6 +236,9 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
     }
 
     case DCMD_PMTP_RETRACT_SLAB: {
+        if (msg->i.nbytes < sizeof(pmtp_retract_req_t)) {
+            return EINVAL;
+        }
         pmtp_retract_req_t *req = (pmtp_retract_req_t *)data;
         nbytes = (int)sizeof(*req);
 
@@ -214,12 +247,26 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
             req->status = PMTP_ERR_NOT_FOUND;
             break;
         }
+        if (s->owner_pid != ctp->info.pid || s->owner_ocb != ocb) {
+            req->status = PMTP_ERR_PERM;
+            break;
+        }
+
+        uint32_t rows_d = s->hdr->rows_d;
+        uint32_t cols_k = s->hdr->cols_k;
+        if (rows_d == 0 || cols_k == 0 || rows_d > PMTP_MAX_D || cols_k > PMTP_MAX_K || cols_k > rows_d) {
+            req->status = PMTP_ERR_BOUNDS;
+            break;
+        }
+        size_t total = (size_t)rows_d * (size_t)cols_k;
+        double work_buf[PMTP_MAX_D * PMTP_MAX_K];
+        memcpy(work_buf, s->data, total * sizeof(double));
 
         uint64_t t0 = ClockCycles();
         double def_before = 0.0, def_after = 0.0;
         uint32_t iters = 0;
         int rc = pmtp_polar_retract_order4(
-            s->data, s->hdr->rows_d, s->hdr->cols_k,
+            work_buf, rows_d, cols_k,
             req->max_iters, &def_before, &def_after, &iters);
         uint64_t t1 = ClockCycles();
 
@@ -234,11 +281,16 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
         req->status         = rc;
 
         if (rc == PMTP_OK) {
-            s->hdr->flags |= 1U;
-            s->hdr->seq_no++;
+            uint64_t seq = __atomic_load_n(&s->hdr->seq_no, __ATOMIC_RELAXED);
+            if (seq & 1ULL) seq++;
+            __atomic_store_n(&s->hdr->seq_no, seq + 1ULL, __ATOMIC_RELEASE);
+            __atomic_thread_fence(__ATOMIC_SEQ_CST);
+            memcpy(s->data, work_buf, total * sizeof(double));
+            s->hdr->flags         |= 1U;
             s->hdr->stiefel_defect = def_after;
             s->hdr->last_cycles    = elapsed_cyc;
             s->hdr->last_us        = elapsed_us;
+            __atomic_store_n(&s->hdr->seq_no, seq + 2ULL, __ATOMIC_RELEASE);
 
             uint64_t n = g_stats.total_retractions;
             if (n == 0 || elapsed_us < g_stats.min_retract_us) {
@@ -257,6 +309,9 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
     }
 
     case DCMD_PMTP_GET_STATS: {
+        if (msg->i.nbytes < sizeof(pmtp_stats_t)) {
+            return EINVAL;
+        }
         pmtp_stats_t *out = (pmtp_stats_t *)data;
         *out = g_stats;
         nbytes = (int)sizeof(*out);
@@ -264,10 +319,16 @@ static int io_devctl_pmtp(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T 
     }
 
     case DCMD_PMTP_FREE_SLAB: {
+        if (msg->i.nbytes < sizeof(uint32_t)) {
+            return EINVAL;
+        }
         uint32_t *sid = (uint32_t *)data;
         slab_slot_t *s = find_slab(*sid);
         if (!s) {
             return ENOENT;
+        }
+        if (s->owner_pid != ctp->info.pid || s->owner_ocb != ocb) {
+            return EPERM;
         }
         munmap(s->map_addr, s->shm_bytes);
         close(s->shm_fd);
@@ -330,8 +391,9 @@ int main(int argc, char **argv) {
 
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &g_connect_funcs,
                      _RESMGR_IO_NFUNCS, &g_io_funcs);
-    g_io_funcs.read   = io_read_pmtp;
-    g_io_funcs.devctl = io_devctl_pmtp;
+    g_io_funcs.read      = io_read_pmtp;
+    g_io_funcs.devctl    = io_devctl_pmtp;
+    g_io_funcs.close_ocb = io_close_ocb_pmtp;
 
     iofunc_attr_init(&g_attr, S_IFNAM | 0666, 0, 0);
 

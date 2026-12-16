@@ -19,7 +19,7 @@
 - **On screen:** Run `scripts\build_all.bat` and `mkifs -v qnx_image\polydim_qnx8.build qnx_image\polydim_qnx8.ifs`.
 
 ### [0:55 – 1:50] Live Boot & Execution on QNX 8.0 (QEMU)
-- **Narration:** "Now we boot QNX 8.0 Neutrino SMP live inside QEMU. First, `/bin/pmtp_resmgr` mounts `/dev/pmtp` at `SCHED_FIFO` priority 20. Next, `mth_rt_vm` opens `/dev/pmtp`, receives a PID-scoped zero-copy shared memory handle via `shm_create_handle` and `shm_open_handle`, and executes 50 Mathesis manifold control cycles—enforcing Stiefel orthogonality $\|X^T X - I_k\|_F \le 10^{-15}$ using Order-4 Polar Retraction and Neumaier compensated summation. Finally, `pmtp_profiler_agent` runs 100 periodic `SCHED_FIFO` ticks measuring wake-up jitter and IPC latency with `ClockCycles()`."
+- **Narration:** "Now we boot QNX 8.0 Neutrino SMP live inside QEMU. First, `/bin/pmtp_resmgr` mounts `/dev/pmtp` at `SCHED_FIFO` priority 20. Next, `mth_rt_vm` opens `/dev/pmtp`, receives a PID-scoped zero-copy shared memory handle via `shm_create_handle` and `shm_open_handle`, and executes 50 Mathesis manifold control cycles—enforcing Stiefel orthogonality gate $\|X^T X - I_k\|_F \le 10^{-12}$ (target $\le 10^{-15}$) using Order-4 Polar Retraction and Neumaier compensated summation. Finally, `pmtp_profiler_agent` runs 100 periodic `SCHED_FIFO` ticks measuring wake-up jitter and IPC latency with `ClockCycles()`."
 - **On screen:** Show the live QEMU serial output (`pidin info`, `cat /dev/pmtp`, `mth_rt_vm` JSON output `HALT_EQUILIBRIUM_OK`, `pmtp_profiler_agent` JSONL stream, and final `cat /dev/pmtp` stats).
 
 ### [1:50 – 2:30] Host Profiler Dashboard & Wrap-Up

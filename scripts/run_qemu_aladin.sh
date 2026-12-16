@@ -11,7 +11,7 @@ if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
 fi
 
 echo "[QEMU] Booting QNX 8.0 Neutrino SMP (${IFS_IMG}) | ACCEL=${KVM_ARGS}"
-timeout 25 qemu-system-x86_64 ${KVM_ARGS} -machine q35 -m 1G -smp 2 -nographic -no-reboot -kernel "${IFS_IMG}" > "${OUT_LOG}" 2>&1
+timeout 25 qemu-system-x86_64 ${KVM_ARGS} -machine q35 -m 1G -smp 2 -nographic -no-reboot -kernel "${IFS_IMG}" > "${OUT_LOG}" 2> "${ROOT}/docs/qnx8_qemu_stderr.log"
 RC=$?
 echo "[QEMU] Finished RC=${RC} | Log bytes=$(wc -c < "${OUT_LOG}")"
 echo "=== HEAD ==="

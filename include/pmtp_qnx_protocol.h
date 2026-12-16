@@ -26,6 +26,8 @@
 #define PMTP_MAX_D            256
 #define PMTP_MAX_K            16
 #define PMTP_SHM_NAME_LEN     64
+#define PMTP_STIEFEL_TARGET   1e-15
+#define PMTP_STIEFEL_TOL      1e-12
 
 /* Status codes */
 #define PMTP_OK                0
@@ -35,6 +37,8 @@
 #define PMTP_ERR_FULL         -4
 #define PMTP_ERR_NOT_FOUND    -5
 #define PMTP_ERR_SYSCALL      -6
+#define PMTP_ERR_PERM         -7
+#define PMTP_ERR_CONVERGE     -8
 
 /* Slab metadata header placed at the start of every QNX zero-copy SHM region */
 typedef struct {
@@ -44,7 +48,7 @@ typedef struct {
     uint32_t rows_d;           /* D: ambient dimension */
     uint32_t cols_k;           /* k: frame dimension (k <= D) */
     uint32_t flags;            /* bit 0 = retracted on St(k, D) */
-    uint64_t seq_no;           /* monotonic update counter */
+    uint64_t seq_no;           /* seqlock counter: odd = write in progress, even = stable */
     double   stiefel_defect;   /* ||X^T X - I_k||_F computed with Neumaier */
     uint64_t last_cycles;      /* QNX ClockCycles() duration of last retraction */
     double   last_us;          /* microseconds of last retraction */

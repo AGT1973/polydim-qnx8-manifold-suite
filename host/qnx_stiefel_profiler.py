@@ -72,9 +72,16 @@ def analyze(input_path: pathlib.Path, out_html: pathlib.Path) -> Dict[str, Any]:
     ipcs = [float(s["ipc_us"]) for s in samples]
     retracts = [float(s["retract_us"]) for s in samples]
     defects = [float(s["defect_after"]) for s in samples]
+    overruns = sum(
+        1
+        for s in samples
+        if int(s.get("overrun", 1 if float(s["jitter_us"]) > float(s.get("period_us", 2000)) else 0)) != 0
+    )
 
     report = {
         "sample_count": len(samples),
+        "deadline_overruns": overruns,
+        "overrun_pct": round((overruns * 100.0 / len(samples)) if samples else 0.0, 2),
         "jitter_p50_us": round(percentile(jitters, 50), 3),
         "jitter_p95_us": round(percentile(jitters, 95), 3),
         "jitter_p99_us": round(percentile(jitters, 99), 3),
@@ -110,7 +117,7 @@ def analyze(input_path: pathlib.Path, out_html: pathlib.Path) -> Dict[str, Any]:
   <h1>POLYDIM-QNX 8.0 Real-Time Manifold Suite</h1>
   <p class="sub">Native /dev/pmtp Resource Manager &middot; Zero-Copy shm_open_handle &middot; Mathesis RT C11 VM &middot; SCHED_FIFO Profiler</p>
   <div class="grid">
-    <div class="card"><div class="label">Samples Captured</div><div class="val">{report["sample_count"]}</div></div>
+    <div class="card"><div class="label">Samples / Overruns</div><div class="val">{report["sample_count"]} / {report["deadline_overruns"]} ({report["overrun_pct"]}%)</div></div>
     <div class="card"><div class="label">SCHED_FIFO Jitter p50 / p99</div><div class="val">{report["jitter_p50_us"]} / {report["jitter_p99_us"]} &micro;s</div></div>
     <div class="card"><div class="label">Zero-Copy IPC Avg / p99</div><div class="val">{report["ipc_avg_us"]} / {report["ipc_p99_us"]} &micro;s</div></div>
     <div class="card"><div class="label">Max Stiefel Defect ||X&sup2;-I||</div><div class="val ok">{report["max_stiefel_defect"]:.3e}</div></div>

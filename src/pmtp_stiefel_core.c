@@ -70,13 +70,42 @@ double pmtp_stiefel_defect(const double *X, uint32_t D, uint32_t k) {
     if (!X || D == 0 || k == 0 || D > PMTP_MAX_D || k > PMTP_MAX_K || k > D) {
         return NAN;
     }
+    size_t total = (size_t)D * (size_t)k;
+    if (pmtp_validate_finite(X, total) != PMTP_OK) {
+        return NAN;
+    }
+
+    /* Scale-safe Gram check to avoid intermediate Inf - Inf in Neumaier for large entries */
+    double max_abs = 0.0;
+    for (size_t i = 0; i < total; ++i) {
+        double a = fabs(X[i]);
+        if (a > max_abs) max_abs = a;
+    }
+    if (max_abs > 1e140) {
+        return INFINITY;
+    }
+
     double G[PMTP_MAX_K][PMTP_MAX_K];
     compute_gram(X, D, k, G);
+
+    double max_diff = 0.0;
+    for (uint32_t i = 0; i < k; ++i) {
+        for (uint32_t j = 0; j < k; ++j) {
+            double diff = fabs(G[i][j] - ((i == j) ? 1.0 : 0.0));
+            if (!isfinite(diff)) return INFINITY;
+            if (diff > max_diff) max_diff = diff;
+        }
+    }
+    if (max_diff == 0.0) {
+        return 0.0;
+    }
+
+    double inv_scale = 1.0 / max_diff;
     double sum = 0.0;
     double comp = 0.0;
     for (uint32_t i = 0; i < k; ++i) {
         for (uint32_t j = 0; j < k; ++j) {
-            double diff = G[i][j] - ((i == j) ? 1.0 : 0.0);
+            double diff = (G[i][j] - ((i == j) ? 1.0 : 0.0)) * inv_scale;
             double term = diff * diff;
             double t = sum + term;
             if (fabs(sum) >= fabs(term)) {
@@ -87,7 +116,7 @@ double pmtp_stiefel_defect(const double *X, uint32_t D, uint32_t k) {
             sum = t;
         }
     }
-    return sqrt(sum + comp);
+    return max_diff * sqrt(sum + comp);
 }
 
 static void matmul_kk(const double A[PMTP_MAX_K][PMTP_MAX_K],
@@ -127,7 +156,16 @@ int pmtp_polar_retract_order4(double *X, uint32_t D, uint32_t k,
         return rc;
     }
     if (max_iters == 0) {
-        max_iters = 16;
+        max_iters = 24;
+    }
+
+    double max_abs = 0.0;
+    for (size_t i = 0; i < total; ++i) {
+        double a = fabs(X[i]);
+        if (a > max_abs) max_abs = a;
+    }
+    if (max_abs == 0.0 || !isfinite(max_abs)) {
+        return PMTP_ERR_INVALID;
     }
 
     double defect0 = pmtp_stiefel_defect(X, D, k);
@@ -135,16 +173,30 @@ int pmtp_polar_retract_order4(double *X, uint32_t D, uint32_t k,
         *out_defect_before = defect0;
     }
 
-    /* Pre-scale X by ||X||_F if spectral bound > 1.2 so Newton-Schulz is globally convergent */
-    double frob2 = pmtp_neumaier_dot(X, X, total);
-    if (frob2 <= 1e-300) {
-        return PMTP_ERR_INVALID;
-    }
-    double frob = sqrt(frob2);
-    if (frob > 1.2 * sqrt((double)k) || frob < 0.5) {
-        double inv = 1.0 / frob;
+    /* Operate on stack buffer so failed/non-convergent retractions never corrupt X */
+    double X_work[PMTP_MAX_D * PMTP_MAX_K];
+    double X_next[PMTP_MAX_D * PMTP_MAX_K];
+    memcpy(X_work, X, total * sizeof(double));
+
+    /*
+     * Spectral safety bound:
+     * If ||X^T X - I||_F <= 0.25, every singular value lies in [0.866, 1.118],
+     * strictly inside the positive Order-4 Newton-Schulz basin.
+     * Otherwise normalize via max_abs -> Frobenius unit norm (||X_work||_F = 1),
+     * guaranteeing sigma_max(X_work) <= 1.0 < 1.55 without overflow/underflow.
+     */
+    if (!isfinite(defect0) || defect0 > 0.25) {
+        double inv_max = 1.0 / max_abs;
         for (size_t i = 0; i < total; ++i) {
-            X[i] *= inv;
+            X_work[i] *= inv_max;
+        }
+        double frob2 = pmtp_neumaier_dot(X_work, X_work, total);
+        if (frob2 <= 0.0 || !isfinite(frob2)) {
+            return PMTP_ERR_INVALID;
+        }
+        double inv_frob = 1.0 / sqrt(frob2);
+        for (size_t i = 0; i < total; ++i) {
+            X_work[i] *= inv_frob;
         }
     }
 
@@ -153,16 +205,18 @@ int pmtp_polar_retract_order4(double *X, uint32_t D, uint32_t k,
     double E2[PMTP_MAX_K][PMTP_MAX_K];
     double E3[PMTP_MAX_K][PMTP_MAX_K];
     double P[PMTP_MAX_K][PMTP_MAX_K];
-    double X_next[PMTP_MAX_D * PMTP_MAX_K];
 
     uint32_t iter = 0;
-    double defect = pmtp_stiefel_defect(X, D, k);
+    double defect = pmtp_stiefel_defect(X_work, D, k);
+    if (!isfinite(defect)) {
+        return PMTP_ERR_NONFINITE;
+    }
 
     for (iter = 0; iter < max_iters; ++iter) {
-        if (defect <= 1e-15) {
+        if (defect <= PMTP_STIEFEL_TARGET) {
             break;
         }
-        compute_gram(X, D, k, G);
+        compute_gram(X_work, D, k, G);
         for (uint32_t i = 0; i < k; ++i) {
             for (uint32_t j = 0; j < k; ++j) {
                 E[i][j] = ((i == j) ? 1.0 : 0.0) - G[i][j];
@@ -181,13 +235,13 @@ int pmtp_polar_retract_order4(double *X, uint32_t D, uint32_t k,
             }
         }
 
-        /* X_next = X * P */
+        /* X_next = X_work * P */
         for (uint32_t i = 0; i < D; ++i) {
             for (uint32_t j = 0; j < k; ++j) {
                 double sum = 0.0;
                 double comp = 0.0;
                 for (uint32_t r = 0; r < k; ++r) {
-                    double term = X[(size_t)i * k + r] * P[r][j];
+                    double term = X_work[(size_t)i * k + r] * P[r][j];
                     double t = sum + term;
                     if (fabs(sum) >= fabs(term)) {
                         comp += (sum - t) + term;
@@ -200,9 +254,11 @@ int pmtp_polar_retract_order4(double *X, uint32_t D, uint32_t k,
             }
         }
 
-        memcpy(X, X_next, total * sizeof(double));
-        defect = pmtp_stiefel_defect(X, D, k);
+        memcpy(X_work, X_next, total * sizeof(double));
+        defect = pmtp_stiefel_defect(X_work, D, k);
         if (!isfinite(defect)) {
+            if (out_defect_after) *out_defect_after = defect;
+            if (out_iters) *out_iters = iter + 1;
             return PMTP_ERR_NONFINITE;
         }
     }
@@ -213,5 +269,10 @@ int pmtp_polar_retract_order4(double *X, uint32_t D, uint32_t k,
     if (out_iters) {
         *out_iters = iter;
     }
+    if (defect > PMTP_STIEFEL_TOL) {
+        return PMTP_ERR_CONVERGE;
+    }
+
+    memcpy(X, X_work, total * sizeof(double));
     return PMTP_OK;
 }

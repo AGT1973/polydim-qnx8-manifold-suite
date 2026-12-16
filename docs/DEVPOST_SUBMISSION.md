@@ -15,7 +15,7 @@ High-dimensional robotics, medical, and aerospace control loops require both mic
 
 ## What It Does
 1. **`/dev/pmtp` QNX 8.0 Native Resource Manager (`pmtp_resmgr`):** Runs under `SCHED_FIFO`, mounts `/dev/pmtp` in QNX pathname space, allocates PID-scoped capability-protected zero-copy shared memory slabs via `shm_create_handle()`, and performs zero-malloc Order-4 Polar Retraction on the Stiefel manifold $St(k, D)$ using Neumaier compensated summation.
-2. **Mathesis Real-Time C11 VM (`mth_rt_vm`):** Maps zero-copy slabs via `shm_open_handle()` and executes bounded-WCET manifold control cycles with fail-closed `NaN`/`Inf` and orthogonality gates ($\|X^T X - I_k\|_F \le 10^{-15}$).
+2. **Mathesis Real-Time C11 VM (`mth_rt_vm`):** Maps zero-copy slabs via `shm_open_handle()` and executes bounded-WCET manifold control cycles with fail-closed `NaN`/`Inf` and orthogonality gates ($\|X^T X - I_k\|_F \le 10^{-12}$, polishing to target $10^{-15}$).
 3. **RTOS Jitter & Invariance Profiler (`pmtp_profiler_agent` + `host/qnx_stiefel_profiler.py`):** Measures periodic `SCHED_FIFO` wake-up jitter and zero-copy IPC latency via `ClockCycles()` and renders a standalone HTML5/SVG telemetry dashboard.
 
 ## Built With

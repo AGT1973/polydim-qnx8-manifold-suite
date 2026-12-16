@@ -51,17 +51,30 @@ static double next_uniform(void) {
     return ((double)(r >> 11) * (1.0 / 9007199254740992.0)) * 2.0 - 1.0;
 }
 
+static int parse_u32(const char *s, uint32_t *out) {
+    if (!s || *s == '\0' || *s == '-') return -1;
+    errno = 0;
+    char *end = NULL;
+    unsigned long v = strtoul(s, &end, 10);
+    if (errno != 0 || end == s || *end != '\0' || v > UINT32_MAX) return -1;
+    *out = (uint32_t)v;
+    return 0;
+}
+
 int main(int argc, char **argv) {
     uint32_t D = 64;
     uint32_t k = 8;
     uint32_t cycles = 50;
-    if (argc > 1) D = (uint32_t)atoi(argv[1]);
-    if (argc > 2) k = (uint32_t)atoi(argv[2]);
-    if (argc > 3) cycles = (uint32_t)atoi(argv[3]);
+    if ((argc > 1 && parse_u32(argv[1], &D) != 0) ||
+        (argc > 2 && parse_u32(argv[2], &k) != 0) ||
+        (argc > 3 && parse_u32(argv[3], &cycles) != 0)) {
+        fprintf(stderr, "Invalid CLI arguments (expected positive integers D k cycles)\n");
+        return EXIT_FAILURE;
+    }
 
-    if (D == 0 || k == 0 || D > PMTP_MAX_D || k > PMTP_MAX_K || k > D) {
-        fprintf(stderr, "Invalid dimensions D=%u k=%u (max D=%u k=%u)\n",
-                D, k, PMTP_MAX_D, PMTP_MAX_K);
+    if (D == 0 || k == 0 || cycles == 0 || D > PMTP_MAX_D || k > PMTP_MAX_K || k > D) {
+        fprintf(stderr, "Invalid dimensions D=%u k=%u cycles=%u (max D=%u k=%u)\n",
+                D, k, cycles, PMTP_MAX_D, PMTP_MAX_K);
         return EXIT_FAILURE;
     }
 
@@ -112,11 +125,11 @@ int main(int argc, char **argv) {
 
     /* Static Mathesis bytecode program (zero heap) */
     const mth_instr_t prog[] = {
-        { MTH_OP_INIT_FRAME,       0.0,   0  },
-        { MTH_OP_PERTURB_DRIFT,    0.05,  0  },
-        { MTH_OP_REMOTE_RETRACT,   0.0,   16 },
-        { MTH_OP_ASSERT_MANIFOLD,  1e-12, 0  },
-        { MTH_OP_HALT_EQUILIBRIUM, 0.0,   0  }
+        { MTH_OP_INIT_FRAME,       0.0,            0  },
+        { MTH_OP_PERTURB_DRIFT,    0.05,           0  },
+        { MTH_OP_REMOTE_RETRACT,   0.0,            24 },
+        { MTH_OP_ASSERT_MANIFOLD,  PMTP_STIEFEL_TOL, 0 },
+        { MTH_OP_HALT_EQUILIBRIUM, 0.0,            0  }
     };
     const size_t prog_len = sizeof(prog) / sizeof(prog[0]);
 
@@ -171,7 +184,14 @@ int main(int argc, char **argv) {
             }
 
             case MTH_OP_ASSERT_MANIFOLD: {
-                double def = pmtp_stiefel_defect(X, D, k);
+                double def = NAN;
+                for (int tries = 0; tries < 8; ++tries) {
+                    uint64_t s1 = __atomic_load_n(&hdr->seq_no, __ATOMIC_ACQUIRE);
+                    if (s1 & 1ULL) continue;
+                    def = pmtp_stiefel_defect(X, D, k);
+                    uint64_t s2 = __atomic_load_n(&hdr->seq_no, __ATOMIC_ACQUIRE);
+                    if (s1 == s2) break;
+                }
                 if (!isfinite(def) || def > ins->arg0) {
                     fprintf(stderr, "FAIL-CLOSED: cycle %u defect=%.3e > gate=%.3e\n",
                             c, def, ins->arg0);
@@ -193,7 +213,7 @@ int main(int argc, char **argv) {
            "\"worst_stiefel_defect\":%.6e,\"min_ipc_us\":%.3f,\"avg_ipc_us\":%.3f,\"max_ipc_us\":%.3f,"
            "\"zero_malloc\":true,\"status\":\"HALT_EQUILIBRIUM_OK\"}\n",
            alloc_req.slab_id, D, k, cycles, passed, alloc_req.shm_bytes,
-           (unsigned long long)hdr->seq_no,
+           (unsigned long long)__atomic_load_n(&hdr->seq_no, __ATOMIC_ACQUIRE),
            worst_defect,
            passed ? min_ipc_us : 0.0,
            passed ? (sum_ipc_us / (double)passed) : 0.0,

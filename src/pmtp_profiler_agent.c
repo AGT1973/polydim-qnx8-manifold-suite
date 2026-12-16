@@ -23,12 +23,35 @@
 #include <time.h>
 #include <unistd.h>
 
-static void add_ns(struct timespec *ts, long ns) {
-    ts->tv_nsec += ns;
-    while (ts->tv_nsec >= 1000000000L) {
-        ts->tv_nsec -= 1000000000L;
-        ts->tv_sec += 1;
+static void add_ns(struct timespec *ts, long long ns) {
+    long long total_ns = (long long)ts->tv_nsec + ns;
+    ts->tv_sec += (time_t)(total_ns / 1000000000LL);
+    long long rem = total_ns % 1000000000LL;
+    if (rem < 0) {
+        rem += 1000000000LL;
+        ts->tv_sec -= 1;
     }
+    ts->tv_nsec = (long)rem;
+}
+
+static int parse_u32(const char *s, uint32_t *out) {
+    if (!s || *s == '\0' || *s == '-') return -1;
+    errno = 0;
+    char *end = NULL;
+    unsigned long v = strtoul(s, &end, 10);
+    if (errno != 0 || end == s || *end != '\0' || v > UINT32_MAX) return -1;
+    *out = (uint32_t)v;
+    return 0;
+}
+
+static int parse_long(const char *s, long *out) {
+    if (!s || *s == '\0') return -1;
+    errno = 0;
+    char *end = NULL;
+    long v = strtol(s, &end, 10);
+    if (errno != 0 || end == s || *end != '\0') return -1;
+    *out = v;
+    return 0;
 }
 
 static double diff_us(const struct timespec *a, const struct timespec *b) {
@@ -43,10 +66,19 @@ int main(int argc, char **argv) {
     uint32_t D = 64;
     uint32_t k = 8;
 
-    if (argc > 1) samples   = (uint32_t)atoi(argv[1]);
-    if (argc > 2) period_us = atol(argv[2]);
-    if (argc > 3) D         = (uint32_t)atoi(argv[3]);
-    if (argc > 4) k         = (uint32_t)atoi(argv[4]);
+    if ((argc > 1 && parse_u32(argv[1], &samples) != 0) ||
+        (argc > 2 && parse_long(argv[2], &period_us) != 0) ||
+        (argc > 3 && parse_u32(argv[3], &D) != 0) ||
+        (argc > 4 && parse_u32(argv[4], &k) != 0)) {
+        fprintf(stderr, "Invalid CLI arguments (expected: samples period_us D k)\n");
+        return EXIT_FAILURE;
+    }
+    if (samples == 0 || period_us <= 0 || period_us > 10000000L ||
+        D == 0 || k == 0 || D > PMTP_MAX_D || k > PMTP_MAX_K || k > D) {
+        fprintf(stderr, "Out-of-bounds CLI params: samples=%u period_us=%ld D=%u k=%u\n",
+                samples, period_us, D, k);
+        return EXIT_FAILURE;
+    }
 
     struct sched_param sp;
     memset(&sp, 0, sizeof(sp));
@@ -99,12 +131,19 @@ int main(int argc, char **argv) {
 
     struct timespec next_t, now_t;
     clock_gettime(CLOCK_MONOTONIC, &next_t);
+    uint32_t overruns = 0;
 
     for (uint32_t s = 0; s < samples; ++s) {
-        add_ns(&next_t, period_us * 1000L);
+        add_ns(&next_t, (long long)period_us * 1000LL);
         clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next_t, NULL);
         clock_gettime(CLOCK_MONOTONIC, &now_t);
         double jitter_us = diff_us(&now_t, &next_t);
+        int overrun = (jitter_us > (double)period_us) ? 1 : 0;
+        if (overrun) {
+            overruns++;
+            /* Re-anchor schedule after overrun to prevent unbounded drift accumulation */
+            next_t = now_t;
+        }
 
         /* Inject deterministic perturbation */
         for (size_t idx = 0; idx < total; ++idx) {
@@ -114,7 +153,7 @@ int main(int argc, char **argv) {
         pmtp_retract_req_t rreq;
         memset(&rreq, 0, sizeof(rreq));
         rreq.slab_id   = areq.slab_id;
-        rreq.max_iters = 16;
+        rreq.max_iters = 24;
 
         uint64_t t0 = ClockCycles();
         int rc = devctl(fd, DCMD_PMTP_RETRACT_SLAB, &rreq, sizeof(rreq), NULL);
@@ -122,9 +161,9 @@ int main(int argc, char **argv) {
         double ipc_us = ((double)(t1 - t0) * 1e6) / (double)cps;
 
         printf("{\"type\":\"sample\",\"tick\":%u,\"period_us\":%ld,\"jitter_us\":%.3f,"
-               "\"ipc_us\":%.3f,\"retract_us\":%.3f,\"iters\":%u,"
+               "\"overrun\":%d,\"ipc_us\":%.3f,\"retract_us\":%.3f,\"iters\":%u,"
                "\"defect_before\":%.3e,\"defect_after\":%.3e,\"rc\":%d}\n",
-               s, period_us, jitter_us, ipc_us, rreq.elapsed_us,
+               s, period_us, jitter_us, overrun, ipc_us, rreq.elapsed_us,
                rreq.iters_used, rreq.defect_before, rreq.defect_after,
                (rc == EOK && rreq.status == PMTP_OK) ? 0 : -1);
     }
@@ -133,12 +172,13 @@ int main(int argc, char **argv) {
     memset(&stats, 0, sizeof(stats));
     if (devctl(fd, DCMD_PMTP_GET_STATS, &stats, sizeof(stats), NULL) == EOK) {
         printf("{\"type\":\"summary\",\"active_slabs\":%u,\"total_retractions\":%llu,"
-               "\"total_ipc_msgs\":%llu,\"max_stiefel_defect\":%.6e,"
+               "\"total_ipc_msgs\":%llu,\"overruns\":%u,\"max_stiefel_defect\":%.6e,"
                "\"min_retract_us\":%.3f,\"avg_retract_us\":%.3f,\"max_retract_us\":%.3f,"
                "\"sched_policy\":%d,\"sched_priority\":%d,\"cycles_per_sec\":%llu}\n",
                stats.active_slabs,
                (unsigned long long)stats.total_retractions,
                (unsigned long long)stats.total_ipc_msgs,
+               overruns,
                stats.max_stiefel_defect,
                stats.min_retract_us,
                stats.avg_retract_us,
